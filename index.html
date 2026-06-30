@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentHub</title>
+    <script>
+      const savedTheme = localStorage.getItem('agenthub-theme');
+      const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = initialTheme;
+    </script>
+    <script>
+      window.tailwind = window.tailwind || {};
+      window.tailwind.config = {
+        darkMode: 'class'
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body id="app-body" class="h-full bg-slate-100 text-slate-900 transition-colors duration-200">
+    <div id="app-shell" class="min-h-screen md:grid md:grid-cols-[18rem_minmax(0,1fr)]">
+      <nav id="sidebar" class="border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 lg:min-h-screen lg:border-b-0 lg:border-r">
+        <div class="flex items-center justify-between gap-4 p-6 lg:block">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-400">AgentHub</p>
+            <h1 class="mt-2 text-2xl font-semibold tracking-tight">Control Center</h1>
+          </div>
+          <button
+            type="button"
+            id="mobile-nav-toggle"
+            class="inline-flex items-center rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:hidden"
+            aria-controls="sidebar-links"
+            aria-expanded="false"
+          >
+            Menú
+          </button>
+        </div>
+
+        <ul id="sidebar-links" class="hidden grid gap-2 px-4 pb-6 lg:grid" aria-label="Secciones principales">
+          <li>
+            <button type="button" data-section-target="dashboard" class="section-trigger flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-slate-100 dark:hover:bg-slate-800" aria-current="page">
+              <span class="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">D</span>
+              Dashboard
+            </button>
+          </li>
+          <li>
+            <button type="button" data-section-target="usuarios" class="section-trigger flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">U</span>
+              Gestión de Usuarios
+            </button>
+          </li>
+          <li>
+            <button type="button" data-section-target="agentes" class="section-trigger flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">A</span>
+              Gestión de Agentes
+            </button>
+          </li>
+          <li>
+            <button type="button" data-section-target="skills" class="section-trigger flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">S</span>
+              Skills
+            </button>
+          </li>
+          <li>
+            <button type="button" data-section-target="contrataciones" class="section-trigger flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">C</span>
+              Contrataciones
+            </button>
+          </li>
+          <li>
+            <button type="button" data-section-target="errores" class="section-trigger flex w-full items-center rounded-2xl px-4 py-3 text-left text-sm font-medium transition hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300">E</span>
+              Log de Errores
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="min-w-0">
+        <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-slate-100/90 px-4 py-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90 sm:px-6 lg:px-8">
+          <div>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Plataforma SaaS de alquiler de agentes IA</p>
+            <h2 id="page-title" class="text-xl font-semibold tracking-tight">Dashboard</h2>
+          </div>
+          <button type="button" id="theme-toggle" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-500" aria-pressed="false">
+            <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+            <span id="theme-toggle-label">Modo Oscuro</span>
+          </button>
+        </header>
+
+        <main class="p-4 sm:p-6 lg:p-8">
+          <section id="dashboard" data-section class="space-y-6">
+            <header>
+              <h3 class="text-lg font-semibold">Dashboard</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Resumen ejecutivo del rendimiento comercial y operativo de AgentHub.</p>
+            </header>
+
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Ingresos totales</p>
+                    <p class="mt-4 text-4xl font-semibold tracking-tight">$128.4k</p>
+                    <p class="mt-3 text-sm text-emerald-600 dark:text-emerald-400">+8.7% vs mes anterior</p>
+                  </div>
+                  <span class="inline-flex rounded-2xl bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m0 0 4-4m-4 4-4-4M3 10.5A8.25 8.25 0 0 1 11.25 2.25h1.5A8.25 8.25 0 0 1 21 10.5v3A8.25 8.25 0 0 1 12.75 21.75h-1.5A8.25 8.25 0 0 1 3 13.5v-3Z" />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Pérdidas por descuento</p>
+                    <p class="mt-4 text-4xl font-semibold tracking-tight">$9.3k</p>
+                    <p class="mt-3 text-sm text-amber-600 dark:text-amber-400">12 contratos con rebaja activa</p>
+                  </div>
+                  <span class="inline-flex rounded-2xl bg-amber-100 p-3 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.99 14.742 4.5-9m0 0 1.125 2.25M13.49 5.742l-2.25 1.125M13.49 5.742 18 10.252m-4.51-4.51v6.75m0 0-2.25-1.125m2.25 1.125L18 13.617M5.25 19.5h13.5" />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Agentes activos</p>
+                    <p class="mt-4 text-4xl font-semibold tracking-tight">3</p>
+                    <p class="mt-3 text-sm text-sky-600 dark:text-sky-400">SupportBot, SalesPilot, InsightFlow</p>
+                  </div>
+                  <span class="inline-flex rounded-2xl bg-sky-100 p-3 text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-2.813-.904A17.968 17.968 0 0 1 3 11.25C3 6.693 6.693 3 11.25 3S19.5 6.693 19.5 11.25c0 .961-.164 1.884-.466 2.742l-2.847.813.904 2.813A17.955 17.955 0 0 1 11.25 21a17.955 17.955 0 0 1-5.063-.721l.904-2.813Z" />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Agentes fallando</p>
+                    <p class="mt-4 text-4xl font-semibold tracking-tight">1</p>
+                    <p class="mt-3 text-sm text-red-600 dark:text-red-400">SupportBot con 3 errores críticos</p>
+                  </div>
+                  <span class="inline-flex rounded-2xl bg-red-100 p-3 text-red-700 dark:bg-red-950 dark:text-red-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 6h.008v.008H12v-.008Z" />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+            </div>
+
+            <article class="rounded-3xl border-2 border-dashed border-sky-300 bg-white/80 p-6 shadow-sm dark:border-sky-800 dark:bg-slate-900/80">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-base font-semibold">Gráfico semanal</h4>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">Placeholder de visualización para ingresos, descuentos y salud de agentes.</p>
+                </div>
+                <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">Análisis semanal</span>
+              </div>
+              <div class="mt-6 flex min-h-72 items-center justify-center rounded-[2rem] border border-dashed border-slate-300 bg-slate-50/80 text-center dark:border-slate-700 dark:bg-slate-800/70">
+                <div>
+                  <p class="text-base font-semibold">Área reservada para gráfico de métricas</p>
+                  <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Debe ocupar todo el ancho y convivir correctamente con el modo oscuro.</p>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section id="usuarios" data-section hidden class="space-y-6">
+            <header>
+              <h3 class="text-lg font-semibold">Gestión de Usuarios</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Usuarios clientes y responsables operativos vinculados a contratos activos.</p>
+            </header>
+
+            <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+                  <thead class="bg-slate-50 dark:bg-slate-800/70">
+                    <tr class="text-left text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                      <th class="px-6 py-4">Nombre</th>
+                      <th class="px-6 py-4">Email</th>
+                      <th class="px-6 py-4">Plan</th>
+                      <th class="px-6 py-4">Estado</th>
+                      <th class="px-6 py-4 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 text-sm dark:divide-slate-800">
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Laura Mendoza</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">laura@nova-retail.io</td>
+                      <td class="px-6 py-4">Enterprise</td>
+                      <td class="px-6 py-4"><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Activo</span></td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="user-laura">⋮</button>
+                          <div id="user-laura" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="user-detail" data-record="laura">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Editar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Santiago Pérez</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">sperez@helixops.ai</td>
+                      <td class="px-6 py-4">Growth</td>
+                      <td class="px-6 py-4"><span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">Pendiente</span></td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="user-santiago">⋮</button>
+                          <div id="user-santiago" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="user-detail" data-record="santiago">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Editar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Valentina Ríos</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">vrios@orbitbank.com</td>
+                      <td class="px-6 py-4">Scale</td>
+                      <td class="px-6 py-4"><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Activo</span></td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="user-valentina">⋮</button>
+                          <div id="user-valentina" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="user-detail" data-record="valentina">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Editar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Camila Torres</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">camila@aurea-commerce.com</td>
+                      <td class="px-6 py-4">Growth</td>
+                      <td class="px-6 py-4"><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Activo</span></td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="user-camila">⋮</button>
+                          <div id="user-camila" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="user-detail" data-record="camila">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Editar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Diego Navarro</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">diego@healthgrid.io</td>
+                      <td class="px-6 py-4">Enterprise</td>
+                      <td class="px-6 py-4"><span class="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">Inactivo</span></td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="user-diego">⋮</button>
+                          <div id="user-diego" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="user-detail" data-record="diego">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Editar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="agentes" data-section hidden class="space-y-6">
+            <header>
+              <h3 class="text-lg font-semibold">Gestión de Agentes</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Mismo catálogo de agentes utilizado en contrataciones y en el log de errores.</p>
+            </header>
+
+            <div class="space-y-4">
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <h4 class="text-lg font-semibold">SupportBot</h4>
+                      <span class="text-sm text-slate-500 dark:text-slate-400">Propietaria: Laura Mendoza</span>
+                      <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-950 dark:text-red-300">Fallando</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agente de soporte para Nova Retail con escalado automático de tickets y respuestas asistidas.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="agent-supportbot">⋮</button>
+                    <div id="agent-supportbot" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="agent-config" data-record="supportbot">Configurar</button>
+                      <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Reiniciar flujo</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/70">
+                  <div>
+                    <p class="text-sm font-medium">Skills asociadas</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Knowledge Sync, Ticket Triage, Sentiment Guard</p>
+                  </div>
+                  <button type="button" class="collapse-trigger rounded-full border border-slate-200 px-3 py-1 text-sm dark:border-slate-700" data-collapse="skills-supportbot" aria-expanded="false">Ver skills</button>
+                </div>
+                <div id="skills-supportbot" class="collapse-panel grid grid-rows-[0fr] transition-all duration-300">
+                  <div class="overflow-hidden">
+                    <ul class="mt-4 space-y-3">
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Knowledge Sync</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Ticket Triage</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Sentiment Guard</li>
+                    </ul>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <h4 class="text-lg font-semibold">SalesPilot</h4>
+                      <span class="text-sm text-slate-500 dark:text-slate-400">Propietaria: Camila Torres</span>
+                      <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Activo</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agente comercial para Aurea Commerce orientado a scoring, enrutamiento y actualización de CRM.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="agent-salespilot">⋮</button>
+                    <div id="agent-salespilot" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="agent-config" data-record="salespilot">Configurar</button>
+                      <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Duplicar</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/70">
+                  <div>
+                    <p class="text-sm font-medium">Skills asociadas</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Lead Scoring, CRM Sync, Meeting Router</p>
+                  </div>
+                  <button type="button" class="collapse-trigger rounded-full border border-slate-200 px-3 py-1 text-sm dark:border-slate-700" data-collapse="skills-salespilot" aria-expanded="false">Ver skills</button>
+                </div>
+                <div id="skills-salespilot" class="collapse-panel grid grid-rows-[0fr] transition-all duration-300">
+                  <div class="overflow-hidden">
+                    <ul class="mt-4 space-y-3">
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Lead Scoring</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">CRM Sync</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Meeting Router</li>
+                    </ul>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <h4 class="text-lg font-semibold">InsightFlow</h4>
+                      <span class="text-sm text-slate-500 dark:text-slate-400">Propietaria: Valentina Ríos</span>
+                      <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Activo</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agente analítico para OrbitBank especializado en reportes ejecutivos y auditoría documental.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="agent-insightflow">⋮</button>
+                    <div id="agent-insightflow" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="agent-config" data-record="insightflow">Configurar</button>
+                      <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Ver historial</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/70">
+                  <div>
+                    <p class="text-sm font-medium">Skills asociadas</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Knowledge Sync, Audit Trail, Report Composer</p>
+                  </div>
+                  <button type="button" class="collapse-trigger rounded-full border border-slate-200 px-3 py-1 text-sm dark:border-slate-700" data-collapse="skills-insightflow" aria-expanded="false">Ver skills</button>
+                </div>
+                <div id="skills-insightflow" class="collapse-panel grid grid-rows-[0fr] transition-all duration-300">
+                  <div class="overflow-hidden">
+                    <ul class="mt-4 space-y-3">
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Knowledge Sync</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Audit Trail</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Report Composer</li>
+                    </ul>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <h4 class="text-lg font-semibold">OpsSentinel</h4>
+                      <span class="text-sm text-slate-500 dark:text-slate-400">Propietario: Santiago Pérez</span>
+                      <span class="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">Inactivo</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agente operativo de HelixOps en pausa tras una revisión de costos y optimización de uso.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="agent-opssentinel">⋮</button>
+                    <div id="agent-opssentinel" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="agent-config" data-record="opssentinel">Configurar</button>
+                      <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Reactivar</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/70">
+                  <div>
+                    <p class="text-sm font-medium">Skills asociadas</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Incident Triage, Audit Trail, Alert Dispatch</p>
+                  </div>
+                  <button type="button" class="collapse-trigger rounded-full border border-slate-200 px-3 py-1 text-sm dark:border-slate-700" data-collapse="skills-opssentinel" aria-expanded="false">Ver skills</button>
+                </div>
+                <div id="skills-opssentinel" class="collapse-panel grid grid-rows-[0fr] transition-all duration-300">
+                  <div class="overflow-hidden">
+                    <ul class="mt-4 space-y-3">
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Incident Triage</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Audit Trail</li>
+                      <li class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">Alert Dispatch</li>
+                    </ul>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="skills" data-section hidden class="space-y-6">
+            <header>
+              <h3 class="text-lg font-semibold">Skills</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Capacidades reutilizables compartidas entre los mismos agentes del catálogo activo.</p>
+            </header>
+
+            <article class="rounded-3xl border border-amber-200 bg-amber-50/80 p-5 text-sm leading-7 text-amber-900 shadow-sm dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
+              <strong class="font-semibold">Qué significa “skill” en AgentHub:</strong>
+              una skill es una capacidad especializada reutilizable que se asigna a uno o varios agentes para ampliar su comportamiento sin duplicar lógica. Por eso el contador de uso y los nombres de agentes deben permanecer consistentes en toda la plataforma.
+            </article>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h4 class="text-base font-semibold">Knowledge Sync</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Sincroniza bases de conocimiento y respuestas internas para SupportBot e InsightFlow.</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">2</span>
+                    <div class="relative inline-block text-left">
+                      <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="skill-knowledge-sync">⋮</button>
+                      <div id="skill-knowledge-sync" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Ver agentes</button>
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Versionar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h4 class="text-base font-semibold">CRM Sync</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Actualiza oportunidades comerciales y contexto de cliente para SalesPilot.</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">1</span>
+                    <div class="relative inline-block text-left">
+                      <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="skill-crm-sync">⋮</button>
+                      <div id="skill-crm-sync" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Ver agentes</button>
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Versionar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h4 class="text-base font-semibold">Incident Triage</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Clasifica incidentes y prioriza acciones para OpsSentinel.</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">1</span>
+                    <div class="relative inline-block text-left">
+                      <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="skill-incident-triage">⋮</button>
+                      <div id="skill-incident-triage" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Ver agentes</button>
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Versionar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h4 class="text-base font-semibold">Audit Trail</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Conserva trazabilidad para InsightFlow y OpsSentinel.</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="rounded-full bg-fuchsia-100 px-3 py-1 text-xs font-semibold text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">2</span>
+                    <div class="relative inline-block text-left">
+                      <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="skill-audit-trail">⋮</button>
+                      <div id="skill-audit-trail" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Ver agentes</button>
+                        <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Versionar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="contrataciones" data-section hidden class="space-y-6">
+            <header>
+              <h3 class="text-lg font-semibold">Contrataciones</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Cada contrato referencia exactamente los mismos agentes visibles en Gestión de Agentes.</p>
+            </header>
+
+            <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+                  <thead class="bg-slate-50 dark:bg-slate-800/70">
+                    <tr class="text-left text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                      <th class="px-6 py-4">Cliente</th>
+                      <th class="px-6 py-4">Agente</th>
+                      <th class="px-6 py-4">Skills incluidas</th>
+                      <th class="px-6 py-4">Fechas</th>
+                      <th class="px-6 py-4">Importe</th>
+                      <th class="px-6 py-4 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 text-sm dark:divide-slate-800">
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Nova Retail</td>
+                      <td class="px-6 py-4">SupportBot</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">Knowledge Sync, Ticket Triage, Sentiment Guard</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">2026-03-10 a 2027-03-09</td>
+                      <td class="px-6 py-4 font-medium">$3,250/mes</td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="contract-nova">⋮</button>
+                          <div id="contract-nova" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="contract-detail" data-record="nova-retail">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Renovar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">Aurea Commerce</td>
+                      <td class="px-6 py-4">SalesPilot</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">Lead Scoring, CRM Sync, Meeting Router</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">2026-04-12 a 2027-04-11</td>
+                      <td class="px-6 py-4 font-medium">$2,940/mes</td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="contract-aurea">⋮</button>
+                          <div id="contract-aurea" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="contract-detail" data-record="aurea-commerce">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Renovar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">OrbitBank</td>
+                      <td class="px-6 py-4">InsightFlow</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">Knowledge Sync, Audit Trail, Report Composer</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">2026-02-01 a 2027-01-31</td>
+                      <td class="px-6 py-4 font-medium">$3,480/mes</td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="contract-orbit">⋮</button>
+                          <div id="contract-orbit" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="contract-detail" data-record="orbitbank">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Renovar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-6 py-4 font-medium">HelixOps</td>
+                      <td class="px-6 py-4">OpsSentinel</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">Incident Triage, Audit Trail, Alert Dispatch</td>
+                      <td class="px-6 py-4 text-slate-500 dark:text-slate-400">2026-05-18 a 2026-11-18</td>
+                      <td class="px-6 py-4 font-medium">$2,660/mes</td>
+                      <td class="px-6 py-4 text-right">
+                        <div class="relative inline-block text-left">
+                          <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="contract-helix">⋮</button>
+                          <div id="contract-helix" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="contract-detail" data-record="helixops">Ver detalle</button>
+                            <button type="button" class="flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Renovar</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="errores" data-section hidden class="space-y-6">
+            <header>
+              <h3 class="text-lg font-semibold">Log de Errores</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Incidencias recientes con consistencia directa respecto a los agentes y contratos existentes.</p>
+            </header>
+
+            <div class="space-y-4">
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90" data-error-row="err-2001">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-950 dark:text-red-300" data-error-badge>Crítico</span>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">2026-06-30 09:41 UTC</p>
+                    </div>
+                    <h4 class="mt-3 text-base font-semibold">SupportBot</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Bucle de timeout al consultar Ticket Triage para la cuenta Nova Retail.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="error-2001">⋮</button>
+                    <div id="error-2001" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="error-detail" data-record="err-2001">Ver detalle</button>
+                      <button type="button" class="resolve-error flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-error-id="err-2001">Resolver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90" data-error-row="err-2002">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-950 dark:text-red-300" data-error-badge>Crítico</span>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">2026-06-30 08:57 UTC</p>
+                    </div>
+                    <h4 class="mt-3 text-base font-semibold">SupportBot</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Fallo de sincronización de Knowledge Sync durante respuesta a ticket premium de Nova Retail.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="error-2002">⋮</button>
+                    <div id="error-2002" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="error-detail" data-record="err-2002">Ver detalle</button>
+                      <button type="button" class="resolve-error flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-error-id="err-2002">Resolver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90" data-error-row="err-2003">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-950 dark:text-red-300" data-error-badge>Crítico</span>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">2026-06-30 07:46 UTC</p>
+                    </div>
+                    <h4 class="mt-3 text-base font-semibold">SupportBot</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Sentiment Guard devolvió severidad inconsistente y bloqueó el flujo de escalado automático.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="error-2003">⋮</button>
+                    <div id="error-2003" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="error-detail" data-record="err-2003">Ver detalle</button>
+                      <button type="button" class="resolve-error flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-error-id="err-2003">Resolver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90" data-error-row="err-2004">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300" data-error-badge>Advertencia</span>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">2026-06-30 06:28 UTC</p>
+                    </div>
+                    <h4 class="mt-3 text-base font-semibold">SalesPilot</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">CRM Sync superó la latencia objetivo antes de actualizar una oportunidad en Aurea Commerce.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="error-2004">⋮</button>
+                    <div id="error-2004" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="error-detail" data-record="err-2004">Ver detalle</button>
+                      <button type="button" class="resolve-error flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-error-id="err-2004">Resolver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90" data-error-row="err-2005">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300" data-error-badge>Advertencia</span>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">2026-06-29 23:19 UTC</p>
+                    </div>
+                    <h4 class="mt-3 text-base font-semibold">InsightFlow</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Report Composer generó una exportación parcial durante el cierre diario de OrbitBank.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="error-2005">⋮</button>
+                    <div id="error-2005" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="error-detail" data-record="err-2005">Ver detalle</button>
+                      <button type="button" class="resolve-error flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-error-id="err-2005">Resolver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90" data-error-row="err-2006">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300" data-error-badge>Advertencia</span>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">2026-06-29 20:11 UTC</p>
+                    </div>
+                    <h4 class="mt-3 text-base font-semibold">OpsSentinel</h4>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Alert Dispatch dejó una cola pendiente antes de que el contrato de HelixOps entrara en pausa.</p>
+                  </div>
+                  <div class="relative inline-block text-left">
+                    <button type="button" class="dropdown-trigger rounded-xl border border-slate-200 px-3 py-2 text-lg dark:border-slate-700" data-dropdown="error-2006">⋮</button>
+                    <div id="error-2006" hidden class="dropdown-menu absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <button type="button" class="modal-open flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-modal="error-detail" data-record="err-2006">Ver detalle</button>
+                      <button type="button" class="resolve-error flex w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" data-error-id="err-2006">Resolver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="modal-root" class="pointer-events-none fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+      <div class="pointer-events-auto max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p id="modal-eyebrow" class="text-xs font-semibold uppercase tracking-[0.22em] text-sky-600 dark:text-sky-400"></p>
+            <h3 id="modal-title" class="mt-2 text-2xl font-semibold tracking-tight"></h3>
+          </div>
+          <button type="button" id="modal-close" class="rounded-full border border-slate-200 px-3 py-2 text-sm font-medium dark:border-slate-700">Cerrar</button>
+        </div>
+        <div id="modal-content" class="mt-6"></div>
+      </div>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+      const appBody = document.getElementById('app-body');
+      const appShell = document.getElementById('app-shell');
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeToggleIcon = document.getElementById('theme-toggle-icon');
+      const themeToggleLabel = document.getElementById('theme-toggle-label');
+      const pageTitle = document.getElementById('page-title');
+      const sectionTriggers = document.querySelectorAll('.section-trigger');
+      const sections = document.querySelectorAll('[data-section]');
+      const dropdownMenus = document.querySelectorAll('.dropdown-menu');
+      const modalRoot = document.getElementById('modal-root');
+      const modalClose = document.getElementById('modal-close');
+      const modalEyebrow = document.getElementById('modal-eyebrow');
+      const modalTitle = document.getElementById('modal-title');
+      const modalContent = document.getElementById('modal-content');
+      const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+      const sidebarLinks = document.getElementById('sidebar-links');
+      const themeStorageKey = 'agenthub-theme';
+
+      const modalData = {
+        'user-detail': {
+          laura: {
+            eyebrow: 'Perfil de usuario',
+            title: 'Laura Mendoza',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Empresa</p><p class="mt-2 text-sm font-medium">Nova Retail</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Plan</p><p class="mt-2 text-sm font-medium">Enterprise</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Agente asociado</p><p class="mt-2 text-sm font-medium">SupportBot</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Activo con alertas operativas</p></div>
+              </div>
+            `
+          },
+          santiago: {
+            eyebrow: 'Perfil de usuario',
+            title: 'Santiago Pérez',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Empresa</p><p class="mt-2 text-sm font-medium">HelixOps</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Plan</p><p class="mt-2 text-sm font-medium">Growth</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Agente asociado</p><p class="mt-2 text-sm font-medium">OpsSentinel</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Pendiente de reactivación contractual</p></div>
+              </div>
+            `
+          },
+          valentina: {
+            eyebrow: 'Perfil de usuario',
+            title: 'Valentina Ríos',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Empresa</p><p class="mt-2 text-sm font-medium">OrbitBank</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Plan</p><p class="mt-2 text-sm font-medium">Scale</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Agente asociado</p><p class="mt-2 text-sm font-medium">InsightFlow</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Activo y sin bloqueos críticos</p></div>
+              </div>
+            `
+          },
+          camila: {
+            eyebrow: 'Perfil de usuario',
+            title: 'Camila Torres',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Empresa</p><p class="mt-2 text-sm font-medium">Aurea Commerce</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Plan</p><p class="mt-2 text-sm font-medium">Growth</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Agente asociado</p><p class="mt-2 text-sm font-medium">SalesPilot</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Activo con sincronización monitoreada</p></div>
+              </div>
+            `
+          },
+          diego: {
+            eyebrow: 'Perfil de usuario',
+            title: 'Diego Navarro',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Empresa</p><p class="mt-2 text-sm font-medium">HealthGrid</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Plan</p><p class="mt-2 text-sm font-medium">Enterprise</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Agente asociado</p><p class="mt-2 text-sm font-medium">Sin agente asignado</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Inactivo por pausa de onboarding</p></div>
+              </div>
+            `
+          }
+        },
+        'agent-config': {
+          supportbot: {
+            eyebrow: 'Configuración del agente',
+            title: 'SupportBot',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Cliente</p><p class="mt-2 text-sm font-medium">Nova Retail</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Fallando</p></div>
+              </div>
+              <label class="mt-6 block text-sm font-medium">Prompt del sistema</label>
+              <textarea class="mt-3 min-h-40 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800/70 dark:focus:border-sky-500">Actúa como SupportBot para Nova Retail. Resuelve tickets con tono empático, consulta Knowledge Sync antes de responder y escala inmediatamente si Sentiment Guard detecta frustración alta.</textarea>
+            `
+          },
+          salespilot: {
+            eyebrow: 'Configuración del agente',
+            title: 'SalesPilot',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Cliente</p><p class="mt-2 text-sm font-medium">Aurea Commerce</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Activo</p></div>
+              </div>
+              <label class="mt-6 block text-sm font-medium">Prompt del sistema</label>
+              <textarea class="mt-3 min-h-40 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800/70 dark:focus:border-sky-500">Actúa como SalesPilot para Aurea Commerce. Prioriza lead scoring, extrae señales de intención y registra toda oportunidad calificada a través de CRM Sync.</textarea>
+            `
+          },
+          insightflow: {
+            eyebrow: 'Configuración del agente',
+            title: 'InsightFlow',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Cliente</p><p class="mt-2 text-sm font-medium">OrbitBank</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Activo</p></div>
+              </div>
+              <label class="mt-6 block text-sm font-medium">Prompt del sistema</label>
+              <textarea class="mt-3 min-h-40 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800/70 dark:focus:border-sky-500">Actúa como InsightFlow para OrbitBank. Genera resúmenes ejecutivos auditables, conserva trazabilidad y estructura reportes listos para compliance.</textarea>
+            `
+          },
+          opssentinel: {
+            eyebrow: 'Configuración del agente',
+            title: 'OpsSentinel',
+            content: `
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Cliente</p><p class="mt-2 text-sm font-medium">HelixOps</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Estado</p><p class="mt-2 text-sm font-medium">Inactivo</p></div>
+              </div>
+              <label class="mt-6 block text-sm font-medium">Prompt del sistema</label>
+              <textarea class="mt-3 min-h-40 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800/70 dark:focus:border-sky-500">Actúa como OpsSentinel para HelixOps. Monitorea colas operativas, clasifica incidentes y prepara escalado con evidencia de Audit Trail.</textarea>
+            `
+          }
+        },
+        'contract-detail': {
+          'nova-retail': {
+            eyebrow: 'Contrato',
+            title: 'Nova Retail / SupportBot',
+            content: `
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-sm font-medium">Detalle económico mensual</p><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Mismo agente referenciado en Gestión de Agentes y Log de Errores.</p></div>
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                  <div class="flex items-center justify-between text-sm"><span>Base SupportBot</span><span class="font-medium">$1,950</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Knowledge Sync</span><span class="font-medium">$420</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Ticket Triage</span><span class="font-medium">$510</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Sentiment Guard</span><span class="font-medium">$370</span></div>
+                  <div class="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700"><div class="flex items-center justify-between text-sm"><span class="font-medium">Total</span><span class="text-base font-semibold">$3,250</span></div></div>
+                </div>
+              </div>
+            `
+          },
+          'aurea-commerce': {
+            eyebrow: 'Contrato',
+            title: 'Aurea Commerce / SalesPilot',
+            content: `
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-sm font-medium">Detalle económico mensual</p><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Contrato comercial activo con foco en captación.</p></div>
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                  <div class="flex items-center justify-between text-sm"><span>Base SalesPilot</span><span class="font-medium">$1,880</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Lead Scoring</span><span class="font-medium">$460</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>CRM Sync</span><span class="font-medium">$290</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Meeting Router</span><span class="font-medium">$310</span></div>
+                  <div class="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700"><div class="flex items-center justify-between text-sm"><span class="font-medium">Total</span><span class="text-base font-semibold">$2,940</span></div></div>
+                </div>
+              </div>
+            `
+          },
+          orbitbank: {
+            eyebrow: 'Contrato',
+            title: 'OrbitBank / InsightFlow',
+            content: `
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-sm font-medium">Detalle económico mensual</p><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Contrato analítico para reporting regulado.</p></div>
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                  <div class="flex items-center justify-between text-sm"><span>Base InsightFlow</span><span class="font-medium">$2,050</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Knowledge Sync</span><span class="font-medium">$420</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Audit Trail</span><span class="font-medium">$510</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Report Composer</span><span class="font-medium">$500</span></div>
+                  <div class="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700"><div class="flex items-center justify-between text-sm"><span class="font-medium">Total</span><span class="text-base font-semibold">$3,480</span></div></div>
+                </div>
+              </div>
+            `
+          },
+          helixops: {
+            eyebrow: 'Contrato',
+            title: 'HelixOps / OpsSentinel',
+            content: `
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70"><p class="text-sm font-medium">Detalle económico mensual</p><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Contrato en pausa operativa con agente inactivo.</p></div>
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                  <div class="flex items-center justify-between text-sm"><span>Base OpsSentinel</span><span class="font-medium">$1,740</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Incident Triage</span><span class="font-medium">$430</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Audit Trail</span><span class="font-medium">$310</span></div>
+                  <div class="mt-3 flex items-center justify-between text-sm"><span>Alert Dispatch</span><span class="font-medium">$180</span></div>
+                  <div class="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700"><div class="flex items-center justify-between text-sm"><span class="font-medium">Total</span><span class="text-base font-semibold">$2,660</span></div></div>
+                </div>
+              </div>
+            `
+          }
+        },
+        'error-detail': {
+          'err-2001': {
+            eyebrow: 'Traza de error',
+            title: 'ERR-2001 / SupportBot',
+            content: `
+              <pre class="overflow-x-auto rounded-3xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">RuntimeError: TicketTriage timeout after 12000ms
+  agent: SupportBot
+  client: Nova Retail
+  skill: Ticket Triage
+  requestId: nr-8842-ax
+  at SupportBot.handleTicket
+  at WorkflowEngine.run
+Impacto: tickets premium sin respuesta automática.</pre>
+            `
+          },
+          'err-2002': {
+            eyebrow: 'Traza de error',
+            title: 'ERR-2002 / SupportBot',
+            content: `
+              <pre class="overflow-x-auto rounded-3xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">SyncError: KnowledgeSync cache miss on protected article
+  agent: SupportBot
+  client: Nova Retail
+  skill: Knowledge Sync
+  article: refund-policy-v9
+  at KnowledgeSync.resolveArticle
+Impacto: respuesta generada sin contexto validado.</pre>
+            `
+          },
+          'err-2003': {
+            eyebrow: 'Traza de error',
+            title: 'ERR-2003 / SupportBot',
+            content: `
+              <pre class="overflow-x-auto rounded-3xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">ValidationError: SentimentGuard returned null severity
+  agent: SupportBot
+  client: Nova Retail
+  skill: Sentiment Guard
+  ticketId: nr-9041
+  at SentimentGuard.classify
+Impacto: escalado automático bloqueado.</pre>
+            `
+          },
+          'err-2004': {
+            eyebrow: 'Traza de error',
+            title: 'ERR-2004 / SalesPilot',
+            content: `
+              <pre class="overflow-x-auto rounded-3xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">Warning: CRM Sync latency threshold exceeded
+  agent: SalesPilot
+  client: Aurea Commerce
+  skill: CRM Sync
+  latency: 2380ms
+Impacto: actualización comercial diferida.</pre>
+            `
+          },
+          'err-2005': {
+            eyebrow: 'Traza de error',
+            title: 'ERR-2005 / InsightFlow',
+            content: `
+              <pre class="overflow-x-auto rounded-3xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">Warning: partial export generated
+  agent: InsightFlow
+  client: OrbitBank
+  skill: Report Composer
+  section: executive-summary
+Impacto: reporte reintenable sin pérdida de datos.</pre>
+            `
+          },
+          'err-2006': {
+            eyebrow: 'Traza de error',
+            title: 'ERR-2006 / OpsSentinel',
+            content: `
+              <pre class="overflow-x-auto rounded-3xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">Warning: alert queue paused before dispatch
+  agent: OpsSentinel
+  client: HelixOps
+  skill: Alert Dispatch
+  queueDepth: 12
+Impacto: notificaciones retrasadas por pausa contractual.</pre>
+            `
+          }
+        }
+      };
+
+      const syncThemeLabel = () => {
+        const isDark = root.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+        themeToggleLabel.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+      };
+
+      const applyTheme = (theme) => {
+        const isDark = theme === 'dark';
+
+        root.dataset.theme = theme;
+        appBody.classList.toggle('bg-slate-950', isDark);
+        appBody.classList.toggle('bg-slate-100', !isDark);
+        localStorage.setItem(themeStorageKey, theme);
+        syncThemeLabel();
+      };
+
+      const getInitialTheme = () => {
+        const savedTheme = localStorage.getItem(themeStorageKey);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          return savedTheme;
+        }
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      };
+
+      const closeAllDropdowns = () => {
+        dropdownMenus.forEach((menu) => {
+          menu.hidden = true;
+        });
+      };
+
+      const toggleDropdown = (trigger) => {
+        const targetMenu = document.getElementById(trigger.dataset.dropdown);
+        if (!targetMenu) {
+          return;
+        }
+
+        const shouldOpen = targetMenu.hidden;
+        closeAllDropdowns();
+        targetMenu.hidden = !shouldOpen;
+      };
+
+      const openModal = (modalKey, recordKey) => {
+        const modalEntry = modalData[modalKey] && modalData[modalKey][recordKey];
+        if (!modalEntry) {
+          return;
+        }
+        closeAllDropdowns();
+        modalEyebrow.textContent = modalEntry.eyebrow;
+        modalTitle.textContent = modalEntry.title;
+        modalContent.innerHTML = modalEntry.content;
+        modalRoot.classList.remove('hidden');
+        modalRoot.classList.add('flex');
+        modalRoot.classList.remove('pointer-events-none');
+        document.body.classList.add('overflow-hidden');
+      };
+
+      const closeModal = () => {
+        modalRoot.classList.add('hidden');
+        modalRoot.classList.remove('flex');
+        modalRoot.classList.add('pointer-events-none');
+        modalContent.innerHTML = '';
+        document.body.classList.remove('overflow-hidden');
+      };
+
+      const toggleCollapse = (trigger) => {
+        const panel = document.getElementById(trigger.dataset.collapse);
+        if (!panel) {
+          return;
+        }
+
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+        trigger.setAttribute('aria-expanded', String(!isExpanded));
+        trigger.textContent = isExpanded ? 'Ver skills' : 'Ocultar skills';
+        panel.classList.toggle('grid-rows-[0fr]', isExpanded);
+        panel.classList.toggle('grid-rows-[1fr]', !isExpanded);
+      };
+
+      const resolveError = (button) => {
+        const row = document.querySelector(`[data-error-row="${button.dataset.errorId}"]`);
+        if (!row) {
+          return;
+        }
+
+        const badge = row.querySelector('[data-error-badge]');
+        if (badge) {
+          badge.textContent = 'Resuelto';
+          badge.className = 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        }
+
+        button.textContent = 'Resuelto';
+        button.disabled = true;
+        button.classList.add('cursor-not-allowed', 'opacity-60');
+        closeAllDropdowns();
+      };
+
+      const setActiveSection = (sectionId) => {
+        sections.forEach((section) => {
+          section.hidden = section.id !== sectionId;
+        });
+
+        sectionTriggers.forEach((trigger) => {
+          const isActive = trigger.dataset.sectionTarget === sectionId;
+          trigger.setAttribute('aria-current', isActive ? 'page' : 'false');
+          trigger.classList.toggle('bg-slate-900', isActive);
+          trigger.classList.toggle('text-white', isActive);
+          trigger.classList.toggle('dark:bg-slate-100', isActive);
+          trigger.classList.toggle('dark:text-slate-900', isActive);
+        });
+
+        const activeSection = document.getElementById(sectionId);
+        const activeHeading = activeSection.querySelector('h3');
+        pageTitle.textContent = activeHeading ? activeHeading.textContent : 'AgentHub';
+
+        if (window.innerWidth < 1024) {
+          sidebarLinks.classList.add('hidden');
+          mobileNavToggle.setAttribute('aria-expanded', 'false');
+        }
+      };
+
+      applyTheme(getInitialTheme());
+      setActiveSection('dashboard');
+
+      themeToggle.addEventListener('click', () => {
+        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+      });
+
+      sectionTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          setActiveSection(trigger.dataset.sectionTarget);
+        });
+      });
+
+      mobileNavToggle.addEventListener('click', () => {
+        const isExpanded = mobileNavToggle.getAttribute('aria-expanded') === 'true';
+        mobileNavToggle.setAttribute('aria-expanded', String(!isExpanded));
+        sidebarLinks.classList.toggle('hidden', isExpanded);
+      });
+
+      document.addEventListener('click', (event) => {
+        const dropdownTrigger = event.target.closest('.dropdown-trigger');
+        const dropdownMenu = event.target.closest('.dropdown-menu');
+        const modalTrigger = event.target.closest('.modal-open');
+        const modalDismissTrigger = event.target.closest('#modal-close');
+        const collapseTrigger = event.target.closest('.collapse-trigger');
+        const resolveTrigger = event.target.closest('.resolve-error');
+
+        if (dropdownTrigger) {
+          toggleDropdown(dropdownTrigger);
+          return;
+        }
+
+        if (!dropdownMenu) {
+          closeAllDropdowns();
+        }
+
+        if (modalTrigger) {
+          openModal(modalTrigger.dataset.modal, modalTrigger.dataset.record);
+          return;
+        }
+
+        if (modalDismissTrigger) {
+          closeAllDropdowns();
+          closeModal();
+          return;
+        }
+
+        if (collapseTrigger) {
+          toggleCollapse(collapseTrigger);
+          return;
+        }
+
+        if (resolveTrigger) {
+          resolveError(resolveTrigger);
+          return;
+        }
+
+        if (event.target === modalRoot) {
+          closeAllDropdowns();
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeAllDropdowns();
+          closeModal();
+        }
+      });
+    </script>
+  </body>
+</html>
